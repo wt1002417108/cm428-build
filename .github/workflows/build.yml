@@ -1,0 +1,58 @@
+name: Build CM428 USB firmware
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout build repo
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential ccache ecj fastjar file flex g++ \
+            gawk gettext git libelf-dev libncurses5-dev libncursesw5-dev libssl-dev \
+            python3 python3-dev python3-pyelftools rsync unzip wget zlib1g-dev
+
+      - name: Clone OpenWrt 24.10.2 and feeds
+        run: |
+          git clone --depth 1 --branch v24.10.2 https://github.com/openwrt/openwrt.git openwrt
+          cd openwrt
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Configure
+        run: |
+          cd openwrt
+          cp ../config.seed .config
+          rm -rf files
+          cp -a ../files ./files
+          make defconfig
+          echo "=== key config ==="
+          grep -E 'CONFIG_TARGET_ramips_mt76x8_DEVICE_|CONFIG_PACKAGE_(kmod-usb-storage|kmod-fs-vfat|luci|block-mount)' .config | head -40
+
+      - name: Build firmware
+        run: |
+          cd openwrt
+          make -j$(nproc) || make -j1 V=s
+
+      - name: Replace DTB with CM428 32MB DTB
+        run: |
+          BIN=$(ls openwrt/bin/targets/ramips/mt76x8/*wrtnode2r*squashfs-sysupgrade.bin | head -1)
+          echo "base firmware: $BIN"
+          python3 tools/replace_dtb.py "$BIN" firmware/immortalwrt-32m-expanded.bin cm428-usb-sysupgrade.bin
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: cm428-usb-firmware
+          path: cm428-usb-sysupgrade.bin
+          if-no-files-found: error
