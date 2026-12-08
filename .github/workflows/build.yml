@@ -48,7 +48,7 @@ jobs:
         run: |
           BIN=$(ls openwrt/bin/targets/ramips/mt76x8/*wrtnode2r*squashfs-sysupgrade.bin | head -1)
           echo "base firmware: $BIN"
-          python3 tools/replace_dtb.py "$BIN" firmware/immortalwrt-32m-expanded.bin cm428-usb-sysupgrade.bin
+          python3 tools/replace_dtb.py "$BIN" firmware/cm428.dtb cm428-usb-sysupgrade.bin
 
       - name: Upload firmware
         uses: actions/upload-artifact@v4
