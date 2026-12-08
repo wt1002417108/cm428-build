@@ -1,0 +1,39 @@
+
+config smartdns
+	option enabled '1'
+	option port '6053'
+	option ipv6_server '0'
+	option tcp_server '1'
+	option auto_set_dnsmasq '1'
+	option resolve_local_hostnames '1'
+	option dualstack_ip_selection '0'
+	option cache_size '4096'
+	option rr_ttl '300'
+	option log_level 'warn'
+
+config server
+	option enabled '1'
+	option type 'https'
+	option ip 'https://1.12.12.12/dns-query'
+	option http_host 'dns.pub'
+	option no_check_certificate '1'
+	option server_group 'cn'
+
+config server
+	option enabled '1'
+	option type 'https'
+	option ip 'https://120.53.53.53/dns-query'
+	option http_host 'dns.pub'
+	option no_check_certificate '1'
+	option server_group 'cn'
+
+config server
+	option enabled '1'
+	option type 'tls'
+	option ip '1.1.1.1'
+	option port '853'
+	option server_group 'cf'
+	option exclude_default_group '1'
+
+config domain-rule
+
