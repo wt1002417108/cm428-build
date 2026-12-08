@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Replace the DTB inside a ramips sysupgrade image with the CM428 32MB DTB.
-# Usage: python3 replace_dtb.py <base-sysupgrade.bin> <donor-32mb.bin> <output.bin>
+# Replace the DTB inside a ramips sysupgrade image with a pre-extracted CM428 DTB.
+# Usage: python3 replace_dtb.py <base-sysupgrade.bin> <cm428.dtb> <output.bin>
 import sys
 import struct
 import zlib
@@ -19,16 +19,20 @@ def split_fw(path):
 
 def decomp(kern):
     props = kern[0]
-    lc = props % 9
     rest = props // 9
     lp = rest % 5
     pb = rest // 5
     dict_size = struct.unpack_from("<I", kern, 1)[0]
     usize = struct.unpack_from("<Q", kern, 5)[0]
-    raw = lzma.LZMADecompressor(format=lzma.FORMAT_ALONE).decompress(kern)
-    if len(raw) != usize:
-        raise SystemExit("decompressed size mismatch")
-    return raw, (lc, lp, pb, dict_size)
+    # Try ALONE full header; some Python/liblzma versions reject a stream whose
+    # uncompressed size field was patched, so fall back to manual header strip.
+    try:
+        raw = lzma.LZMADecompressor(format=lzma.FORMAT_ALONE).decompress(kern)
+    except Exception:
+        filt = [{"id": lzma.FILTER_LZMA1, "lc": props % 9, "lp": lp, "pb": pb,
+                 "dict_size": dict_size}]
+        raw = lzma.LZMADecompressor(format=lzma.FORMAT_RAW, filters=filt).decompress(kern[13:])
+    return raw, (props % 9, lp, pb, dict_size)
 
 
 def recomp(raw, params):
@@ -40,10 +44,9 @@ def recomp(raw, params):
         "mode": lzma.MODE_NORMAL,
         "nice_len": 273,
         "mf": lzma.MF_BT4,
-        "depth": 0,
     }]
     out = bytearray(lzma.compress(raw, format=lzma.FORMAT_ALONE, filters=filters))
-    struct.pack_into("<Q", out, 5, len(raw))  # write exact uncompressed size
+    struct.pack_into("<Q", out, 5, len(raw))  # exact size, avoid EOS marker
     return bytes(out)
 
 
@@ -66,12 +69,10 @@ def rebuild(header, kern, rootfs):
 
 
 base_hdr, base_kern, base_rootfs = split_fw(sys.argv[1])
-donor_hdr, donor_kern, _ = split_fw(sys.argv[2])
-
-raw_donor, _ = decomp(donor_kern)
-pos_donor = last_dtb(raw_donor)
-dtb = raw_donor[pos_donor:]
-print("donor DTB: offset=%s size=%d" % (hex(pos_donor), len(dtb)))
+dtb = open(sys.argv[2], "rb").read()
+if dtb[:4] != b"\xd0\x0d\xfe\xed":
+    raise SystemExit("not a DTB file: " + sys.argv[2])
+print("CM428 DTB: %d bytes" % len(dtb))
 
 raw_base, base_params = decomp(base_kern)
 pos_base = last_dtb(raw_base)
@@ -91,4 +92,7 @@ vd = struct.unpack_from(">I", v, 12)[0]
 vc = struct.unpack_from(">I", v, 24)[0]
 calc_d = zlib.crc32(v[64:64 + vd]) & 0xffffffff
 assert vh == calc_h and vc == calc_d, "header/data CRC mismatch"
-print("OK: %s (%d bytes), hcrc/dcrc verified" % (sys.argv[3], len(out)))
+# verify DTB survived round-trip
+vr, _ = decomp(v[64:64 + vd])
+assert vr.rfind(dtb) >= 0, "DTB not found in output kernel"
+print("OK: %s (%d bytes), hcrc/dcrc + DTB verified" % (sys.argv[3], len(out)))
