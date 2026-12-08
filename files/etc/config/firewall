@@ -1,3 +1,4 @@
+
 config defaults
 	option syn_flood '1'
 	option input 'ACCEPT'
@@ -24,3 +25,4 @@ config zone
 config forwarding
 	option src 'lan'
 	option dest 'wan'
+
