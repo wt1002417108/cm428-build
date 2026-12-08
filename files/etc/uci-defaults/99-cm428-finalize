@@ -1,0 +1,18 @@
+#!/bin/sh
+# CM428 出厂固化：首次启动(firstboot)执行，确保服务状态与当前一致
+# OpenWrt 会在首次启动执行 /etc/uci-defaults/* 并自动删除之
+
+# Samba 会导致 smbd 卡死高负载，保持禁用（配置保留但不自启）
+/etc/init.d/samba4 disable >/dev/null 2>&1
+
+# SmartDNS 开机自启（DNS 防污染核心）
+/etc/init.d/smartdns enable >/dev/null 2>&1
+
+# p910nd USB 打印自启
+/etc/init.d/p910nd enable >/dev/null 2>&1
+
+# LuCI 语言固定为中文
+uci set luci.main.lang='zh_cn'
+uci commit luci
+
+exit 0
