@@ -19,13 +19,12 @@ config interface 'lan'
 	option proto 'static'
 	option ipaddr '192.168.1.233'
 	option netmask '255.255.255.0'
+	option gateway '192.168.1.1'
+	list dns '192.168.1.1'
 	option ip6assign '60'
 
 config interface 'mgmt'
 	option proto 'static'
 	option ipaddr '192.168.10.1'
 	option netmask '255.255.255.0'
-
-config interface 'wwan'
-	option proto 'dhcp'
 

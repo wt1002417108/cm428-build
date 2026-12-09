@@ -17,12 +17,3 @@ config wifi-iface 'wifinet0'
 	option network 'lan'
 	option disabled '0'
 
-config wifi-iface 'wifinet1'
-	option device 'radio0'
-	option network 'wwan'
-	option mode 'sta'
-	option ssid 'CU_鹿语青年酒店'
-	option encryption 'psk2'
-	option key 'ly666666'
-	option disabled '0'
-
