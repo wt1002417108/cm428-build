@@ -14,6 +14,6 @@ config wifi-iface 'wifinet0'
 	option ssid 'CM428-MGMT'
 	option encryption 'psk2'
 	option key '88888888'
-	option network 'lan'
+	option network 'mgmt'
 	option disabled '0'
 

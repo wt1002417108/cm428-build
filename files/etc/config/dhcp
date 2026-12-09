@@ -42,4 +42,6 @@ config dhcp 'mgmt'
 	option start '100'
 	option limit '150'
 	option leasetime '12h'
+	option dhcpv4 'server'
+	option dhcpv6 'disabled'
 

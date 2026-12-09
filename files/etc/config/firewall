@@ -11,6 +11,13 @@ config zone
 	option output 'ACCEPT'
 	option forward 'ACCEPT'
 	list network 'lan'
+
+config zone
+	option name 'mgmt'
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'ACCEPT'
+	option masq '1'
 	list network 'mgmt'
 
 config zone
@@ -20,6 +27,10 @@ config zone
 	option forward 'ACCEPT'
 	option masq '1'
 	option mtu_fix '1'
+
+config forwarding
+	option src 'mgmt'
+	option dest 'lan'
 
 config forwarding
 	option src 'lan'
