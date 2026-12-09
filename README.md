@@ -1,2 +1,3 @@
 port ip 192.168.1.233
-nopassword
+nopassword or 88888888
+bios is W25Q256JVEEIQ  !!!
