@@ -8,6 +8,9 @@ CONFIG_PACKAGE_samba4-server=y
 CONFIG_PACKAGE_wsdd2=y
 CONFIG_PACKAGE_luci-app-filebrowser=y
 
+# U 盘网页挂载：block-mount 提供"系统-挂载点"页与自动挂载热插拔
+CONFIG_PACKAGE_block-mount=y
+
 # DNS 防污染（编译进只读层，恢复出厂仍在）
 CONFIG_PACKAGE_smartdns=y
 CONFIG_PACKAGE_luci-app-smartdns=y
